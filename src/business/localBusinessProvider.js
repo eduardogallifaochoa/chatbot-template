@@ -14,10 +14,10 @@ async function loadLocalBusinessData(businessSlug) {
   const businessDir = path.join(process.cwd(), 'businesses', businessSlug);
 
   const [profile, menu, faqsMarkdown, rulesMarkdown] = await Promise.all([
-    readJson(path.join(businessDir, 'business_profile.json')),
-    readJson(path.join(businessDir, 'menu.json')),
-    readText(path.join(businessDir, 'faqs.md')),
-    readText(path.join(businessDir, 'business_rules.md'))
+    readJson(path.join(businessDir, 'setup', 'business_profile.json')),
+    readJson(path.join(businessDir, 'knowledge', 'menu.json')),
+    readText(path.join(businessDir, 'knowledge', 'faqs.md')),
+    readText(path.join(businessDir, 'setup', 'bot_rules.md'))
   ]);
 
   return {

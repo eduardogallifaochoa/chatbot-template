@@ -41,6 +41,21 @@ WhatsApp User
 
 `src/business/` loads business data from local files or Google Sheets, then normalizes and validates it.
 
+Local business files are organized as one workspace per client:
+
+```text
+businesses/{BUSINESS_SLUG}/
+  START_HERE.md
+  setup/
+    business_profile.json
+    bot_rules.md
+  knowledge/
+    menu.json
+    faqs.md
+```
+
+`setup/` contains business configuration and assistant rules. `knowledge/` contains the information used to answer customers.
+
 `src/ai/` contains the OpenAI client, AI service, prompt builder, and static intent router.
 
 `src/google/` contains the Google Sheets API client.

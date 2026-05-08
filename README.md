@@ -1,12 +1,14 @@
 # whatsapp-business-ai-template
 
-A reusable WhatsApp AI assistant starter kit for local businesses.
+Reusable WhatsApp AI assistant template for local businesses.
 
-Use it when you want to sell a practical WhatsApp assistant that answers repetitive questions from real business data: menu, prices, hours, address, payment methods, delivery rules, FAQs, promos, and basic order/lead/cita collection.
+This project is meant to be simple to sell, set up, and maintain. Twilio receives WhatsApp messages, the backend loads business data, static shortcuts answer common questions when possible, and OpenAI is called only when needed.
 
-This is intentionally not a full SaaS platform. There is no dashboard and no database in the MVP. Google Sheets is the simple admin panel.
+This is not a full SaaS platform yet. There is no admin dashboard and no database in the MVP. For real clients, Google Sheets is the business owner's simple admin panel.
 
-## Fast Setup
+Spanish guide: [README.es.md](README.es.md)
+
+## Quick Start
 
 ```bash
 npm install
@@ -21,38 +23,47 @@ Open:
 http://localhost:3000/health
 ```
 
-With the default `.env.example` placeholders, the server can start and static answers like menu, hours, address, payment methods, and delivery can work. To test AI-powered answers, replace `OPENAI_API_KEY` and `OPENAI_MODEL` first.
+The default `.env.example` placeholders let the server start. To test AI-powered replies, replace `OPENAI_API_KEY` and `OPENAI_MODEL`.
 
-## The Mental Model
+## Mental Model
 
-Every WhatsApp message goes through one simple pipeline:
+Every incoming WhatsApp message follows this pipeline:
 
 ```text
 Twilio webhook
   -> normalize WhatsApp message
   -> validate Twilio signature when enabled
-  -> block abuse and duplicates
+  -> block abuse, duplicates, and limits
   -> load business data
   -> answer with static shortcut when possible
   -> call OpenAI only when needed
   -> return TwiML to Twilio
 ```
 
-OpenAI is skipped for duplicate messages, long messages, rate limits, sender limits, business AI limits, static menu/hours/location/payment/delivery answers, and missing business data fallback.
+OpenAI is skipped for duplicate messages, long messages, rate limits, sender limits, business AI limits, static answers, and missing-data fallback.
 
-## Files You Will Edit Most
+## Business Workspace
 
-For a local-file demo or a simple client:
+Each business lives in one folder:
 
 ```text
-businesses/starter-business/business_profile.json
-businesses/starter-business/menu.json
-businesses/starter-business/faqs.md
-businesses/starter-business/business_rules.md
-.env
+businesses/starter-business/
+  START_HERE.md
+  setup/
+    business_profile.json
+    bot_rules.md
+  knowledge/
+    menu.json
+    faqs.md
 ```
 
-For a new client:
+`setup/` contains business configuration and assistant rules.
+
+`knowledge/` contains the information used to answer customers.
+
+For real clients, the recommended workflow is Google Sheets. Local files are useful for demos, fallback data, and very simple clients.
+
+Create a new business:
 
 ```bash
 npm run create:business -- my-client-slug
@@ -65,26 +76,70 @@ BUSINESS_SLUG=my-client-slug
 BUSINESS_DATA_SOURCE=local
 ```
 
+## Where Does The Bot Run?
+
+The bot should not run on the business owner's computer.
+
+To sell this as a service, the backend should run 24/7 on a server or cloud platform, for example:
+
+- Render
+- Railway
+- Fly.io
+- DigitalOcean
+- AWS
+- Google Cloud
+- A simple VPS
+
+Real flow:
+
+```text
+Customer sends WhatsApp message
+  -> Twilio receives it
+  -> Twilio calls your public cloud backend
+  -> Your backend responds
+  -> Twilio sends the WhatsApp reply
+```
+
+The owner's computer can be off. The owner only opens Google Sheets when they need to update prices, hours, FAQs, promos, or availability.
+
+You maintain:
+
+- Cloud backend
+- Environment variables
+- Twilio
+- OpenAI
+- Google Sheets service account
+- Logs and errors
+
+The business owner maintains:
+
+- Prices
+- Menu/services
+- FAQs
+- Promos
+- Hours
+- Availability
+
 ## Architecture
 
 ```text
 src/server.js                 Starts the server
 src/app.js                    Express app and routes
 src/config/                   Environment variables and usage limits
-src/channels/whatsapp/        Twilio adapter only
-src/assistant/                Main message pipeline
-src/protection/               Anti-abuse and cost-control checks
-src/business/                 Local and Google Sheets business data
+src/channels/whatsapp/        Twilio adapter
+src/assistant/                Main assistant pipeline
+src/protection/               Anti-abuse and cost controls
+src/business/                 Local and Google Sheets data loading
 src/ai/                       Static intents, prompt, and OpenAI call
 src/store/                    In-memory counters for MVP
-docs/                         Client and sales docs
-businesses/                   Business data examples and templates
+docs/                         Client, sales, and production docs
+businesses/                   Editable business workspaces
 ```
 
-The important separation is:
+Important separation:
 
-- WhatsApp code receives and returns Twilio-specific payloads.
-- The assistant pipeline decides what answer should be sent.
+- WhatsApp code only handles Twilio payloads.
+- The assistant pipeline decides what reply to send.
 - Business data loading is separate from AI prompting.
 - Anti-abuse runs before any OpenAI call.
 
@@ -96,27 +151,27 @@ Copy `.env.example`:
 cp .env.example .env
 ```
 
-Replace these before a real demo:
+Replace before a real demo:
 
 - `OPENAI_API_KEY`
 - `OPENAI_MODEL`
 - `BUSINESS_SLUG`
 
-For a quick local smoke test, `BUSINESS_SLUG=starter-business` can stay as-is. `OPENAI_API_KEY` and `OPENAI_MODEL` are only required when the message cannot be answered by a static shortcut and the app needs OpenAI.
+For a local smoke test, `BUSINESS_SLUG=starter-business` can stay as-is.
 
-Replace these when connecting Twilio:
+Replace when connecting Twilio:
 
 - `TWILIO_AUTH_TOKEN`, required when `TWILIO_VALIDATE_SIGNATURE=true`
-- `TWILIO_ACCOUNT_SID`, useful for your Twilio project reference
-- `TWILIO_WHATSAPP_FROM`, your Twilio WhatsApp sender or Sandbox sender
+- `TWILIO_ACCOUNT_SID`
+- `TWILIO_WHATSAPP_FROM`
 
-Replace these only for Google Sheets mode:
+Replace only for Google Sheets mode:
 
 - `GOOGLE_SHEETS_SPREADSHEET_ID`
 - `GOOGLE_SERVICE_ACCOUNT_EMAIL`
 - `GOOGLE_PRIVATE_KEY`
 
-For local development:
+Local development:
 
 ```env
 BUSINESS_SLUG=starter-business
@@ -124,7 +179,7 @@ BUSINESS_DATA_SOURCE=local
 TWILIO_VALIDATE_SIGNATURE=false
 ```
 
-For production:
+Production:
 
 ```env
 TWILIO_VALIDATE_SIGNATURE=true
@@ -145,10 +200,10 @@ npm run validate:business
 This loads:
 
 ```text
-businesses/{BUSINESS_SLUG}/business_profile.json
-businesses/{BUSINESS_SLUG}/menu.json
-businesses/{BUSINESS_SLUG}/faqs.md
-businesses/{BUSINESS_SLUG}/business_rules.md
+businesses/{BUSINESS_SLUG}/setup/business_profile.json
+businesses/{BUSINESS_SLUG}/setup/bot_rules.md
+businesses/{BUSINESS_SLUG}/knowledge/menu.json
+businesses/{BUSINESS_SLUG}/knowledge/faqs.md
 ```
 
 ## Connect Twilio Sandbox
@@ -159,7 +214,7 @@ Expose your local server:
 ngrok http 3000
 ```
 
-In Twilio WhatsApp Sandbox settings, set the inbound webhook to:
+In Twilio WhatsApp Sandbox, set the inbound webhook to:
 
 ```text
 https://YOUR_NGROK_URL/whatsapp
@@ -175,7 +230,9 @@ Test from WhatsApp:
 - `¿Tienen entrega a domicilio?`
 - `Quiero hacer un pedido`
 
-## Use Google Sheets As The Admin Panel
+## Google Sheets Admin Panel
+
+This is the recommended mode for real clients. The business owner does not touch code.
 
 Set:
 
@@ -223,17 +280,19 @@ Phone
 
 Use `YES` and `NO` for `Available` and `Active`.
 
-Google Sheets data is cached for `GOOGLE_SHEETS_CACHE_SECONDS`, so client edits may take a few minutes to appear. If Sheets fails, the app tries the local files for the same `BUSINESS_SLUG`.
+Google Sheets data is cached for `GOOGLE_SHEETS_CACHE_SECONDS`, so owner edits may take a few minutes to appear. If Google Sheets fails, the backend tries the local fallback files for the same `BUSINESS_SLUG`.
 
-## What The Bot Is Allowed To Do
+## Bot Behavior
 
-- Answer using only business data.
+The bot can:
+
+- Answer only from business data.
 - Reply in Spanish by default.
-- Keep WhatsApp answers short.
-- Collect basic order, cita, or lead info.
-- Say a human must confirm final orders, delivery fees, citas, or unclear details.
+- Keep WhatsApp replies short.
+- Collect basic order, appointment, or lead information.
+- Say a human must confirm final orders, delivery fees, appointments, or unclear details.
 
-It must not invent prices, schedules, availability, promotions, addresses, delivery fees, or policies. It must not say an order is confirmed unless you build a real confirmation system later.
+The bot must not invent prices, hours, availability, promos, addresses, delivery fees, or policies. It must not say an order is confirmed unless you build a real confirmation system later.
 
 ## Cost Controls
 
@@ -247,15 +306,15 @@ Configured in `.env`:
 - `MAX_AI_RESPONSES_PER_BUSINESS_PER_MONTH`
 - `DUPLICATE_MESSAGE_TTL_MINUTES`
 
-The MVP uses in-memory counters. That is fine for demos and one-process deployments, but use Redis or a database before serious production use.
+The MVP uses in-memory counters. That is fine for demos and simple deployments, but use Redis or a database for serious production use.
 
-## What Is MVP
+## MVP Scope
 
 Included:
 
 - WhatsApp webhook through Twilio.
 - Local business files.
-- Google Sheets admin mode.
+- Google Sheets owner admin mode.
 - Static shortcuts to reduce OpenAI calls.
 - Controlled OpenAI prompt.
 - In-memory abuse and cost limits.
@@ -277,14 +336,14 @@ Do this first:
 
 - Use a real Twilio WhatsApp sender, not only Sandbox.
 - Enable Twilio signature validation.
-- Replace in-memory counters with Redis or a database if uptime and limits matter.
+- Replace in-memory counters with Redis or a database if uptime and reliable limits matter.
 - Set OpenAI budget limits.
 - Set Twilio spending alerts.
 - Add error monitoring.
 - Add a privacy policy if collecting customer data.
 - Keep local fallback files for every client.
 
-Helpful docs:
+Useful docs:
 
 - [Architecture](docs/architecture.md)
 - [Client checklist](docs/client-setup-checklist.md)

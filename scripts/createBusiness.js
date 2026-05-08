@@ -36,10 +36,10 @@ async function main() {
 
 async function renameTemplateFiles(targetDir) {
   const renames = [
-    ['business_profile.template.json', 'business_profile.json'],
-    ['menu.template.json', 'menu.json'],
-    ['faqs.template.md', 'faqs.md'],
-    ['business_rules.template.md', 'business_rules.md']
+    ['setup/business_profile.template.json', 'setup/business_profile.json'],
+    ['setup/bot_rules.template.md', 'setup/bot_rules.md'],
+    ['knowledge/menu.template.json', 'knowledge/menu.json'],
+    ['knowledge/faqs.template.md', 'knowledge/faqs.md']
   ];
 
   await Promise.all(

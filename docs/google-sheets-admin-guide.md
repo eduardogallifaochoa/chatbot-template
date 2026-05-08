@@ -4,6 +4,8 @@ Esta hoja funciona como el panel de administración del asistente.
 
 Los cambios pueden tardar unos minutos en reflejarse porque el sistema usa caché para no consultar Google Sheets en cada mensaje.
 
+Para clientes reales, esta hoja es lo que debe editar el dueño del negocio. Los archivos locales en `businesses/{negocio}/setup` y `businesses/{negocio}/knowledge` son para demos, respaldo o configuración inicial.
+
 ## Qué Puedes Actualizar
 
 - Precios.
