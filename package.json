@@ -1,0 +1,31 @@
+{
+  "name": "whatsapp-business-ai-template",
+  "version": "1.0.0",
+  "description": "Reusable WhatsApp AI assistant template for local businesses using Twilio, OpenAI, and Google Sheets.",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "nodemon src/server.js",
+    "start": "node src/server.js",
+    "create:business": "node scripts/createBusiness.js",
+    "validate:business": "node scripts/validateBusinessData.js"
+  },
+  "keywords": [
+    "whatsapp",
+    "twilio",
+    "openai",
+    "google-sheets",
+    "local-business"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "googleapis": "^171.4.0",
+    "openai": "^6.37.0",
+    "twilio": "^5.13.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}

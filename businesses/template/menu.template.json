@@ -1,0 +1,13 @@
+{
+  "currency": "MXN",
+  "items": [
+    {
+      "category": "Categoría",
+      "item": "Producto o servicio",
+      "description": "Descripción opcional",
+      "price": 0,
+      "available": "YES",
+      "notes": ""
+    }
+  ]
+}

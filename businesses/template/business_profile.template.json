@@ -1,0 +1,26 @@
+{
+  "name": "Nombre del negocio",
+  "type": "Tipo de negocio",
+  "description": "Descripción corta del negocio.",
+  "hours": {
+    "monday": "Horario de lunes",
+    "tuesday": "Horario de martes",
+    "wednesday": "Horario de miércoles",
+    "thursday": "Horario de jueves",
+    "friday": "Horario de viernes",
+    "saturday": "Horario de sábado",
+    "sunday": "Horario de domingo"
+  },
+  "address": "Dirección del negocio",
+  "paymentMethods": [
+    "efectivo",
+    "tarjeta",
+    "transferencia"
+  ],
+  "delivery": {
+    "available": true,
+    "details": "Explica si hay entrega, zona de servicio y reglas importantes."
+  },
+  "serviceArea": "Zona de servicio",
+  "phone": ""
+}
